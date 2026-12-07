@@ -7,3 +7,5 @@ admin/dist/
 .DS_Store
 *.log
 .env
+# bundled web build includes font assets under a node_modules path
+!backend/src/main/resources/static/assets/node_modules/
