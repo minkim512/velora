@@ -50,13 +50,17 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
   @EntityGraph(attributePaths = {"customer", "professional", "venue", "service"})
   @Query("""
       select b from Booking b
-      where (:status is null or b.status = :status)
-        and (:q is null or lower(b.code) like lower(concat('%', :q, '%'))
+      where b.status in :statuses
+        and (:q = '' or lower(b.code) like lower(concat('%', :q, '%'))
              or lower(b.customer.name) like lower(concat('%', :q, '%'))
              or lower(b.professional.displayName) like lower(concat('%', :q, '%'))
              or lower(b.service.name) like lower(concat('%', :q, '%')))
       """)
-  Page<Booking> adminSearch(@Param("status") BookingStatus status, @Param("q") String q, Pageable pageable);
+  Page<Booking> adminSearchRaw(@Param("statuses") Collection<BookingStatus> statuses, @Param("q") String q, Pageable pageable);
+
+  default Page<Booking> adminSearch(BookingStatus status, String q, Pageable pageable) {
+    return adminSearchRaw(status == null ? List.of(BookingStatus.values()) : List.of(status), q == null ? "" : q, pageable);
+  }
 
   @EntityGraph(attributePaths = {"customer", "professional", "venue", "service"})
   List<Booking> findByStartAtBetween(Instant from, Instant to);

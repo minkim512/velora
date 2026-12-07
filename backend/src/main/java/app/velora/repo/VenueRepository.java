@@ -9,8 +9,8 @@ import org.springframework.data.repository.query.Param;
 public interface VenueRepository extends JpaRepository<Venue, Long> {
   @Query("""
       select distinct v from Venue v
-      where (:category is null or lower(v.category) = lower(:category))
-        and (:q is null
+      where (:category = '' or lower(v.category) = lower(:category))
+        and (:q = ''
              or lower(v.name) like lower(concat('%', :q, '%'))
              or lower(v.category) like lower(concat('%', :q, '%'))
              or lower(v.neighborhood) like lower(concat('%', :q, '%'))
@@ -18,5 +18,10 @@ public interface VenueRepository extends JpaRepository<Venue, Long> {
                         and lower(s.name) like lower(concat('%', :q, '%'))))
       order by v.rating desc, v.reviewCount desc
       """)
-  List<Venue> search(@Param("q") String q, @Param("category") String category);
+  List<Venue> searchRaw(@Param("q") String q, @Param("category") String category);
+
+  /** Empty string means "no filter" — avoids untyped NULL parameters, which PostgreSQL rejects. */
+  default List<Venue> search(String q, String category) {
+    return searchRaw(q == null ? "" : q, category == null ? "" : category);
+  }
 }
