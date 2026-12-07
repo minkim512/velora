@@ -9,7 +9,7 @@ A full-stack booking marketplace with three clients on one API:
 | **Admin console** | React 19 + Vite | Marketplace KPIs, 30-day booking chart, bookings table with filters/search/CSV, provider verification queue |
 | **API** | Spring Boot 3.4, Java 21, PostgreSQL, Flyway, JWT | REST + OpenAPI docs, availability engine, booking rules, payments abstraction |
 
-**Live demo:** `https://<your-render-url>/` (app) · `/admin` (console) · `/swagger-ui.html` (API docs)
+**Live demo:** `https://velora-api-wqej.onrender.com/` (app) · `/admin` (console) · `/swagger-ui.html` (API docs)
 
 | Role | Email | Password |
 |---|---|---|

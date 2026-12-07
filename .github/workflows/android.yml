@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -15,7 +19,7 @@ jobs:
       run:
         working-directory: mobile
     env:
-      EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://velora-api.onrender.com' }}
+      EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://velora-api-wqej.onrender.com' }}
       EXPO_NO_TELEMETRY: 1
     steps:
       - uses: actions/checkout@v5
