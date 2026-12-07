@@ -26,7 +26,12 @@
       "themeColor": "#0E7C7B"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "asyncRoutes": false
+        }
+      ],
       "expo-font",
       "expo-image",
       "expo-splash-screen"
