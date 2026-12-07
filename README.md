@@ -17,7 +17,9 @@ A full-stack booking marketplace with three clients on one API:
 | Professional | `emma@velora.app` | `velora123` |
 | Admin | `admin@velora.app` | `velora123` |
 
-The login screen has one-tap demo buttons. The free hosting tier sleeps when idle, so the first request can take ~50 s.
+The login screen has one-tap demo buttons. The free hosting tier sleeps when idle, so the first request after a quiet period can take up to ~2 minutes.
+
+**Android:** installable APK under [Releases → android-latest](../../releases/tag/android-latest).
 
 ## Things worth looking at
 
@@ -76,5 +78,5 @@ Full, interactive docs at `/swagger-ui.html`.
 
 ## Design
 
-Figma file with tokens (78 variables), 18 component sets and all 16 screens: _link in portfolio_.
+[Figma file](https://www.figma.com/design/OmHuXfUQp6NgQlGCFfdIoM) with tokens (78 variables), 18 component sets and all 16 screens.
 Colors and type in `mobile/src/lib/theme.ts` and `admin/src/styles.css` mirror the Figma variables.
