@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Velora",
+    "slug": "velora",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.velora.mobile"
+    },
+    "android": {
+      "package": "app.velora.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#0E7C7B",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "Velora \u2014 Book beauty & wellness",
+      "themeColor": "#0E7C7B"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-image",
+      "expo-splash-screen"
+    ],
+    "scheme": "velora",
+    "newArchEnabled": true,
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "apiUrl": "https://velora-api.onrender.com"
+    }
+  }
+}

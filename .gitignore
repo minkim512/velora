@@ -1,0 +1,9 @@
+node_modules/
+backend/target/
+mobile/dist/
+mobile/.expo/
+mobile/web-build/
+admin/dist/
+.DS_Store
+*.log
+.env
