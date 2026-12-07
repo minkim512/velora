@@ -22,20 +22,12 @@ import java.util.concurrent.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
+/** Runs against a real PostgreSQL (CI provides one as a service container; locally use SPRING_DATASOURCE_URL). */
 @SpringBootTest
-@Testcontainers
 class BookingFlowTest {
-
-  @Container
-  @ServiceConnection
-  static PostgreSQLContainer<?> db = new PostgreSQLContainer<>("postgres:16-alpine");
 
   @Autowired BookingService bookings;
   @Autowired AvailabilityService availability;
