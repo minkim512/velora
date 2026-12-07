@@ -3,7 +3,7 @@ services:
     name: velora-api
     runtime: docker
     plan: free
-    region: virginia
+    region: singapore
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     healthCheckPath: /actuator/health
