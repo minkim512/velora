@@ -34,6 +34,7 @@ public class DemoData {
   private final WorkingHoursRepository hours;
   private final BookingRepository bookings;
   private final ReviewRepository reviews;
+  private final PayoutRepository payouts;
   private final PasswordEncoder encoder;
   private final MarketTime time;
   private final TransactionTemplate tx;
@@ -42,7 +43,7 @@ public class DemoData {
 
   public DemoData(UserRepository users, VenueRepository venues, ServiceItemRepository services,
                   ProfessionalRepository pros, WorkingHoursRepository hours, BookingRepository bookings,
-                  ReviewRepository reviews, PasswordEncoder encoder, MarketTime time, TransactionTemplate tx,
+                  ReviewRepository reviews, PayoutRepository payouts, PasswordEncoder encoder, MarketTime time, TransactionTemplate tx,
                   @Value("${app.seed.enabled}") boolean enabled) {
     this.users = users;
     this.venues = venues;
@@ -51,6 +52,7 @@ public class DemoData {
     this.hours = hours;
     this.bookings = bookings;
     this.reviews = reviews;
+    this.payouts = payouts;
     this.encoder = encoder;
     this.time = time;
     this.tx = tx;
@@ -208,7 +210,7 @@ public class DemoData {
           boolean late = a % 3 == 2;
           h.setStartTime(late ? LocalTime.of(11, 0) : LocalTime.of(9, 0));
           h.setEndTime(late ? LocalTime.of(20, 0) : LocalTime.of(18, 0));
-          h.setActive(d != 7 && !(d == 1 && a % 2 == 0));
+          h.setActive(a == 0 || (d != 7 && !(d == 1 && a % 2 == 0)));
           hours.save(h);
         }
         active.add(p);
@@ -375,8 +377,8 @@ public class DemoData {
     return bookings.save(b);
   }
 
-  /** Daily: keep the next 7 days populated so the demo never looks empty. */
-  @Scheduled(cron = "0 15 4 * * *", zone = "America/New_York")
+  /** Hourly: keep today and the next 7 days populated, settle weekly payouts and refill the admin queue. */
+  @Scheduled(cron = "0 7 * * * *", zone = "America/New_York")
   public void topUp() {
     if (!enabled) return;
     tx.executeWithoutResult(s -> {
@@ -389,7 +391,7 @@ public class DemoData {
         List<ServiceItem> menu = new ArrayList<>(p.getServices());
         if (menu.isEmpty()) continue;
         menu.sort(Comparator.comparing(ServiceItem::getId));
-        for (int d = 1; d <= 7; d++) {
+        for (int d = 0; d <= 7; d++) {
           LocalDate day = today.plusDays(d);
           Instant from = day.atStartOfDay(time.zone()).toInstant();
           Instant to = day.plusDays(1).atStartOfDay(time.zone()).toInstant();
@@ -399,13 +401,43 @@ public class DemoData {
         }
       }
       ensureDemoAccounts(today, alex);
+      settleWeeklyPayouts(today);
+      refillApplicants();
     });
+  }
+
+  /** Completed work up to last Friday is paid out once per professional, like a weekly payout run. */
+  private void settleWeeklyPayouts(LocalDate today) {
+    Instant cutoff = today.with(java.time.temporal.TemporalAdjusters.previous(DayOfWeek.FRIDAY)).atStartOfDay(time.zone()).toInstant();
+    for (Professional p : pros.findByStatusOrderByCreatedAtDesc(ProStatus.ACTIVE)) {
+      List<Booking> due = bookings.findByProfessionalIdAndStatusAndPayoutIsNull(p.getId(), BookingStatus.COMPLETED).stream()
+          .filter(b -> b.getEndAt().isBefore(cutoff)).toList();
+      if (due.isEmpty()) continue;
+      int amount = due.stream().mapToInt(b -> Math.round(b.totalCents() * 0.9f)).sum();
+      Payout po = new Payout();
+      po.setProfessional(p);
+      po.setAmountCents(amount);
+      po.setStatus(PayoutStatus.PAID);
+      po.setCreatedAt(cutoff.plus(Duration.ofHours(9)));
+      payouts.save(po);
+      due.forEach(b -> b.setPayout(po));
+    }
+  }
+
+  /** Demo visitors approve/reject applicants; put the seeded applicants back in the queue. */
+  private void refillApplicants() {
+    for (ProStatus st : List.of(ProStatus.ACTIVE, ProStatus.REJECTED)) {
+      for (Professional p : pros.findByStatusOrderByCreatedAtDesc(st)) {
+        if (p.getVenue() == null && p.getUser().getEmail().startsWith("applicant")) p.setStatus(ProStatus.PENDING);
+      }
+    }
   }
 
   /** Alex (customer) always has an upcoming and a reviewable booking; Emma (pro) always has requests to answer. */
   private void ensureDemoAccounts(LocalDate today, User alex) {
     Professional emma = users.findByEmailIgnoreCase("emma@velora.app").flatMap(u -> pros.findByUserId(u.getId())).orElse(null);
     if (alex == null || emma == null) return;
+    for (WorkingHours h : hours.findByProfessionalIdOrderByDayOfWeek(emma.getId())) h.setActive(true);
     List<Booking> mine = bookings.findByCustomerIdOrderByStartAtDesc(alex.getId());
     Instant now = Instant.now();
     boolean upcoming = mine.stream().anyMatch(b -> b.getStatus().isActive() && b.getStartAt().isAfter(now));

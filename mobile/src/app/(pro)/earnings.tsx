@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Button, ErrorNote, Loading, Screen, Section, T, styles } from '@/components/ui';
 import { api, ApiError, ProEarnings } from '@/lib/api';
-import { day, money } from '@/lib/format';
+import { day, money, ymd } from '@/lib/format';
 import { color, radius, space } from '@/lib/theme';
 import { useFetch } from '@/lib/useFetch';
 
@@ -15,7 +15,7 @@ export default function Earnings() {
   if (!e) return <Screen><Loading /></Screen>;
   const max = Math.max(1, ...e.week.map((d) => d.cents));
   const delta = e.previousWeekTotalCents ? ((e.weekTotalCents - e.previousWeekTotalCents) / e.previousWeekTotalCents) * 100 : 0;
-  const todayIdx = (new Date().getDay() + 6) % 7;
+  const todayIdx = e.week.findIndex((d) => d.date === ymd(new Date()));
 
   const payout = async () => {
     setBusy(true);

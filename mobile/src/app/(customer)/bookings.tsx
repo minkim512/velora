@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Star } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Modal, Platform, Pressable, TextInput, View } from 'react-native';
+import { Modal, Pressable, TextInput, View } from 'react-native';
 import { BookingCard } from '@/components/cards';
 import { Button, Empty, ErrorNote, Loading, Screen, T, styles } from '@/components/ui';
 import { api, ApiError, Booking } from '@/lib/api';
@@ -9,30 +9,28 @@ import { dayTime, money } from '@/lib/format';
 import { color, font, radius, space } from '@/lib/theme';
 import { useFetch } from '@/lib/useFetch';
 
-const confirm = (title: string, body: string, ok: () => void) => {
-  if (Platform.OS === 'web') { if (window.confirm(`${title}\n\n${body}`)) ok(); return; }
-  Alert.alert(title, body, [{ text: 'Keep booking', style: 'cancel' }, { text: 'Cancel booking', style: 'destructive', onPress: ok }]);
-};
-
 export default function Bookings() {
   const { data, error, loading, reload } = useFetch<Booking[]>('/api/bookings');
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
   const [reviewing, setReviewing] = useState<Booking | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState<Booking | null>(null);
+  const [busy, setBusy] = useState(false);
   const now = new Date();
   const upcoming = (data ?? []).filter((b) => (b.status === 'PENDING' || b.status === 'CONFIRMED') && new Date(b.end) > now)
     .sort((a, b) => a.start.localeCompare(b.start));
   const past = (data ?? []).filter((b) => !upcoming.includes(b));
   const list = tab === 'upcoming' ? upcoming : past;
 
-  const cancel = (b: Booking) => {
-    const free = new Date(b.freeCancellationUntil) > now || b.status === 'PENDING';
-    confirm('Cancel this booking?', free ? 'It’s free to cancel now — your card hold will be released.'
-      : `This is within 24 hours, so a 50% late fee (${money(Math.round(b.totalCents / 2))}) applies.`, async () => {
-      try { await api(`/api/bookings/${b.id}/cancel`, { method: 'POST' }); setMsg('Booking cancelled.'); reload(); }
-      catch (e) { setMsg(e instanceof ApiError ? e.message : 'Could not cancel.'); }
-    });
+  const cancel = (b: Booking) => setCancelling(b);
+  const doCancel = async () => {
+    if (!cancelling) return;
+    setBusy(true);
+    try { await api(`/api/bookings/${cancelling.id}/cancel`, { method: 'POST' }); setMsg('Booking cancelled.'); reload(); }
+    catch (e) { setMsg(e instanceof ApiError ? e.message : 'Could not cancel.'); }
+    finally { setBusy(false); setCancelling(null); }
   };
+  const freeCancel = cancelling ? new Date(cancelling.freeCancellationUntil) > now || cancelling.status === 'PENDING' : true;
 
   return (
     <Screen refreshing={loading} onRefresh={reload}>
@@ -59,6 +57,19 @@ export default function Bookings() {
           </View>
         } />
       ))}
+      <Modal visible={!!cancelling} transparent animationType="fade" onRequestClose={() => setCancelling(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(18,22,27,0.4)', alignItems: 'center', justifyContent: 'center', padding: space.xl }}>
+          <View style={{ backgroundColor: color.surface, borderRadius: radius.xl, padding: space.xl, gap: space.md, width: '100%', maxWidth: 420 }}>
+            <T v="h3">Cancel this booking?</T>
+            <T c={color.textSecondary}>{freeCancel ? 'It’s free to cancel now — the hold on your card will be released.'
+              : `This is within 24 hours of the appointment, so a 50% late fee (${money(Math.round((cancelling?.totalCents ?? 0) / 2))}) applies.`}</T>
+            <View style={[styles.row, { justifyContent: 'flex-end', marginTop: 8 }]}>
+              <Button size="s" kind="secondary" label="Keep booking" onPress={() => setCancelling(null)} />
+              <Button size="s" kind="danger" label="Cancel booking" loading={busy} onPress={doCancel} />
+            </View>
+          </View>
+        </View>
+      </Modal>
       <ReviewSheet booking={reviewing} onClose={(done) => { setReviewing(null); if (done) { setMsg('Thanks — your review is live.'); reload(); } }} />
     </Screen>
   );

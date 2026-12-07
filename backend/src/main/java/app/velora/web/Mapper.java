@@ -1,6 +1,7 @@
 package app.velora.web;
 
 import app.velora.config.MarketTime;
+import app.velora.repo.ReviewRepository;
 import app.velora.domain.*;
 import app.velora.domain.Enums.BookingStatus;
 import app.velora.web.Dtos.*;
@@ -16,10 +17,12 @@ import org.springframework.stereotype.Component;
 public class Mapper {
   private final MarketTime time;
   private final int freeHours;
+  private final ReviewRepository reviews;
 
-  public Mapper(MarketTime time, @Value("${app.cancellation.free-hours}") int freeHours) {
+  public Mapper(MarketTime time, @Value("${app.cancellation.free-hours}") int freeHours, ReviewRepository reviews) {
     this.time = time;
     this.freeHours = freeHours;
+    this.reviews = reviews;
   }
 
   public UserDto user(User u, Long professionalId) {
@@ -48,7 +51,7 @@ public class Mapper {
     Instant now = Instant.now();
     Instant freeUntil = b.getStartAt().minus(Duration.ofHours(freeHours));
     boolean canCancel = b.getStatus().isActive() && b.getStartAt().isAfter(now);
-    boolean canReview = b.getStatus() == BookingStatus.COMPLETED;
+    boolean canReview = b.getStatus() == BookingStatus.COMPLETED && !reviews.existsByBookingId(b.getId());
     Instant respondBy = b.getStatus() == BookingStatus.PENDING ? b.getCreatedAt().plus(Duration.ofHours(2)) : null;
     Professional p = b.getProfessional();
     User c = b.getCustomer();

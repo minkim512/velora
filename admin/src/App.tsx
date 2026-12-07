@@ -156,7 +156,7 @@ function OverviewPage({ go }: { go: (v: View) => void }) {
           <div className="card kpi" key={k.label}>
             <span className="muted">{k.label}</span>
             <b className="num">{k.value}</b>
-            <span className={`delta ${k.good ? 'good' : 'bad'}`}>{k.good ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}{k.delta}<em>vs previous 30 days</em></span>
+            <span className={`delta ${k.good ? 'good' : 'bad'}`}>{/^[-–]/.test(k.delta) ? <ArrowDownRight size={14} /> : <ArrowUpRight size={14} />}{k.delta}<em>vs previous 30 days</em></span>
           </div>
         ))}
       </div>

@@ -73,7 +73,9 @@ export default function SelectTime() {
           })}
         </ScrollView>
         {error && <ErrorNote message={error} onRetry={reload} />}
-        {loading && !data ? <Loading /> : !anyFree ? (
+        {loading && !data ? <Loading /> : (data?.slots.length ?? 0) === 0 ? (
+          <Empty title={draft.pro ? `${draft.pro.displayName} isn’t working this day` : 'Closed this day'} body="Pick another date above." />
+        ) : !anyFree ? (
           <Empty title="Fully booked" body="Try another day or choose “Any professional”." />
         ) : groups.filter(([, l]) => l.length).map(([title, list]) => (
           <View key={title} style={{ gap: 10 }}>
