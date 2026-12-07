@@ -1,11 +1,13 @@
 import { Redirect, Tabs } from 'expo-router';
 import { Calendar, Home, Search, User } from 'lucide-react-native';
+import { Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { tabOptions } from '@/lib/tabs';
 
 export default function CustomerTabs() {
   const { user, ready } = useAuth();
-  if (ready && !user) return <Redirect href="/login" />;
+  if (!ready) return <Loading />;
+  if (!user) return <Redirect href="/login" />;
   return (
     <Tabs screenOptions={tabOptions}>
       <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: ({ color: c }) => <Home size={24} color={c} /> }} />

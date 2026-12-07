@@ -1,11 +1,13 @@
 import { Redirect, Tabs } from 'expo-router';
 import { Calendar, LayoutGrid, Settings2, Wallet } from 'lucide-react-native';
+import { Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { tabOptions } from '@/lib/tabs';
 
 export default function ProTabs() {
   const { user, ready } = useAuth();
-  if (ready && (!user || user.role !== 'PROVIDER')) return <Redirect href="/" />;
+  if (!ready) return <Loading />;
+  if ((!user || user.role !== 'PROVIDER')) return <Redirect href="/" />;
   return (
     <Tabs screenOptions={tabOptions}>
       <Tabs.Screen name="today" options={{ title: 'Today', tabBarIcon: ({ color: c }) => <LayoutGrid size={24} color={c} /> }} />
