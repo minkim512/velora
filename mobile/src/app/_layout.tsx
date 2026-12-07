@@ -10,13 +10,19 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, View, ViewStyle } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from '@/lib/auth';
 import { DraftProvider } from '@/lib/draft';
 import { color } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+const web = Platform.OS === 'web';
+const outer: ViewStyle = { flex: 1, backgroundColor: web ? color.canvas : color.surface };
+const inner: ViewStyle = web
+  ? { flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center', backgroundColor: color.surface, borderLeftWidth: 1, borderRightWidth: 1, borderColor: color.border }
+  : { flex: 1 };
 
 export default function RootLayout() {
   const [loaded, fontError] = useFonts({
@@ -40,8 +46,8 @@ export default function RootLayout() {
         <DraftProvider>
           <StatusBar style="dark" />
           {/* On desktop browsers the app is shown as a centered phone-width column. */}
-          <View style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? color.canvas : color.surface }}>
-            <View style={Platform.OS === 'web' ? { flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center', backgroundColor: color.surface, borderLeftWidth: 1, borderRightWidth: 1, borderColor: color.border } : { flex: 1 }}>
+          <View style={outer}>
+            <View style={inner}>
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.surface } }} />
             </View>
           </View>
